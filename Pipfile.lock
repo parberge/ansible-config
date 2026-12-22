@@ -94,11 +94,11 @@
         },
         "bracex": {
             "hashes": [
-                "sha256:8d6d677856121820d67b9009e76a5740fb02ab6dcd2d9815a83724d1888c305d",
-                "sha256:8fbf92b4db3c31de999145e22a47d4ffdbefb983a98583c3272bd7d570f9a343"
+                "sha256:75f1957b8ce1f673f3d39adcf2706436a8e8a380b631fdf3f4485fe25623f86f",
+                "sha256:97b698bd66691da354db9b8886070376ca7d42b104de2b520c67d251eeffbff8"
             ],
-            "markers": "python_version >= '3.11'",
-            "version": "==3.2.3"
+            "markers": "python_full_version >= '3.11.5'",
+            "version": "==3.4"
         },
         "certifi": {
             "hashes": [
@@ -1034,11 +1034,12 @@
         },
         "wcmatch": {
             "hashes": [
-                "sha256:7255aeae27423a2dfe5bbce9bab7e97369ecad16f0d0a5244f85239123daeaa5",
-                "sha256:ccf83affafadc4286ffb335bc827ca2bffb0547fa5d5587600b585151bce4359"
+                "sha256:361b2da2edc9bc70dc0ca2ac4b7c5b7d2739f922b6e340e711a53dfdd3f89822",
+                "sha256:ca57423a80aed39b7fb7f8b5def379df1eeab7b7a9c413e34f5a45c8a119e70c"
             ],
+            "index": "pypi",
             "markers": "python_version >= '3.11'",
-            "version": "==12.0.3"
+            "version": "==13.0"
         },
         "yamllint": {
             "hashes": [
