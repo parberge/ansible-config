@@ -35,6 +35,20 @@
     password: '{{ user_passwd }}'
     shell: '{{ def_shell }}'
 
+- name: Set SSH root login policy
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?PermitRootLogin\s'
+    line: 'PermitRootLogin {{ common_ssh_permit_root_login }}'
+    insertbefore: '^Match'
+    validate: '/usr/sbin/sshd -t -f %s'
+  notify: Reload sshd
+  when:
+    - common_ssh_permit_root_login is defined
+  tags:
+    - ssh
+
 - name: Import extra_disk tasks
   ansible.builtin.import_tasks: extra_disk.yml
   when:

@@ -6,3 +6,9 @@
   when:
     - reboot_required is defined
     - reboot_required.rc == 1
+
+- name: Reload sshd
+  become: true
+  ansible.builtin.service:
+    name: sshd
+    state: reloaded
