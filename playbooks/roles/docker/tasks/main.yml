@@ -1,8 +1,10 @@
 ---
-- name: Import setup tasks for CentOS 8
+- name: Import setup tasks for CentOS/AlmaLinux
   ansible.builtin.import_tasks: setup.yml
   become: true
-  when: ansible_distribution_major_version | int == 8 # Only for CentOS 8
+  when:
+    - ansible_os_family == "RedHat"
+    - ansible_distribution != "Amazon"
 
 # Centos 8 stuff
 - name: CentOS 8 specific setup
@@ -45,12 +47,14 @@
     state: started
     enabled: true
 
-- name: Ensure docker python module is present if on CentOS 8.
+- name: Ensure docker python module is present if on CentOS/AlmaLinux.
   become: true
   ansible.builtin.pip:
     name: docker
     state: present
-  when: ansible_distribution_major_version | int == 8
+  when:
+    - ansible_os_family == "RedHat"
+    - ansible_distribution != "Amazon"
 
 - name: Ensure docker python module is present if on amazon linux 2.
   become: true
