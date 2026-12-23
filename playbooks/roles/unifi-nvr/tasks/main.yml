@@ -41,6 +41,18 @@
   cron:
     name: "Cleanup old vidoes"
     special_time: daily
-    job: "find {{ unifi_nvr_data_dir }}/videos -name '*.mp4' -mtime +7|xargs rm -f"
+    # Recordings plus their thumbnails/motion maps/metadata in the meta/ directories
+    job: 'find {{ unifi_nvr_data_dir }}/videos -type f -mtime +7 \( -name "*.mp4" -o -path "*/meta/*" \( -name "*.jpg" -o -name "*.png" -o -name "*.json" \) \) -delete'
+    state: present
+    user: root
+
+# Camera folders (depth 1) are kept. Folders must have been untouched for an hour, so a
+# day folder UniFi just created isn't removed before it writes to it.
+- name: "Cron job to cleanup empty video folders"
+  become: true
+  cron:
+    name: "Cleanup empty video folders"
+    special_time: daily
+    job: 'find {{ unifi_nvr_data_dir }}/videos -mindepth 2 -type d -empty -mmin +60 -delete'
     state: present
     user: root
