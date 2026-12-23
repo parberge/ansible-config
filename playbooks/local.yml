@@ -42,6 +42,12 @@
       tags:
         - route53-record-updater
 
+    - name: S3 backup role
+      ansible.builtin.import_role:
+        name: s3-backup
+      tags:
+        - s3-backup
+
     - name: Zigbee2mqtt role
       ansible.builtin.import_role:
         name: zigbee2mqtt

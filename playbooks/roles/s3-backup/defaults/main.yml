@@ -1,0 +1,15 @@
+---
+s3_backup_env_path: "/root/s3_backup.env"
+s3_backup_script_path: "/usr/local/sbin/s3-backup"
+s3_backup_awscli_url: "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip"
+
+# Everything that isn't recreated by an OS install. Missing paths are skipped.
+s3_backup_paths:
+  - /etc
+  - /home
+  - /root
+  - /opt
+  - /mnt/data
+  - /usr/local
+  - /srv
+  - /var/spool/cron

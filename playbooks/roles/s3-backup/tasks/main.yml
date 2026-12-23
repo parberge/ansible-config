@@ -1,0 +1,35 @@
+---
+- name: Make sure unzip is installed
+  become: true
+  ansible.builtin.dnf:
+    name: unzip
+    state: present
+
+# AWS CLI v2 is a self-contained bundle, so it keeps working across the OS upgrade
+- name: Download AWS CLI v2
+  become: true
+  ansible.builtin.unarchive:
+    src: "{{ s3_backup_awscli_url }}"
+    dest: /tmp
+    remote_src: true
+    creates: /usr/local/bin/aws
+
+- name: Install AWS CLI v2
+  become: true
+  ansible.builtin.command: /tmp/aws/install
+  args:
+    creates: /usr/local/bin/aws
+
+- name: Deploy config file
+  become: true
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ s3_backup_env_path }}"
+    mode: "0600"
+
+- name: Deploy backup script
+  become: true
+  ansible.builtin.template:
+    src: s3-backup.sh.j2
+    dest: "{{ s3_backup_script_path }}"
+    mode: "0700"

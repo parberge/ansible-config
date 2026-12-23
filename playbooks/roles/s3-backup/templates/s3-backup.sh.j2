@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Managed by Ansible: backs up files that aren't part of the OS install to S3.
+# Running containers are stopped during the backup so databases are consistent,
+# and started again when the script exits.
+# Usage: s3-backup [path...]  (defaults to every configured path)
+set -euo pipefail
+# Turn Ctrl-C/SIGTERM into a normal exit so the EXIT trap restarts containers
+trap 'exit 130' INT TERM
+
+set -a
+source {{ s3_backup_env_path }}
+set +a
+
+if (( $# > 0 )); then
+  paths=("$@")
+else
+  paths=({{ s3_backup_paths | join(' ') }})
+fi
+prefix="s3://${S3_BACKUP_BUCKET}/{{ inventory_hostname }}/$(date +%Y%m%d-%H%M%S)"
+
+containers=""
+if systemctl is-active --quiet docker; then
+  containers=$(docker ps -q)
+  if [[ -n "$containers" ]]; then
+    echo "Stopping containers"
+    docker stop $containers >/dev/null
+    trap 'echo "Starting containers"; docker start $containers >/dev/null' EXIT
+  fi
+fi
+
+for path in "${paths[@]}"; do
+  if [[ ! -e "$path" ]]; then
+    echo "Skipping $path (missing)"
+    continue
+  fi
+  name=$(echo "${path#/}" | tr / _)
+  # Streaming uploads need a size hint to pick a big enough multipart chunk size
+  size=$(du -sb "$path" | cut -f1)
+  echo "Uploading $path to $prefix/$name.tar.gz"
+  set +e
+  tar --acls --xattrs --selinux -cpzf - -C / "${path#/}" \
+    | /usr/local/bin/aws s3 cp - "$prefix/$name.tar.gz" --expected-size "$size"
+  status=("${PIPESTATUS[@]}")
+  set -e
+  # tar exits 1 when files change or disappear while being read; the archive is still usable
+  if (( status[0] > 1 || status[1] != 0 )); then
+    echo "Backup of $path failed (tar: ${status[0]}, aws: ${status[1]})" >&2
+    exit 1
+  fi
+  if (( status[0] == 1 )); then
+    echo "Warning: files in $path changed while being archived" >&2
+  fi
+done
+
+echo "Backup complete: $prefix"
