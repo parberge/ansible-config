@@ -3,3 +3,5 @@ user:
   - peer
 
 def_shell: '/bin/bash'
+
+common_fish_repo_url: https://download.opensuse.org/repositories/shells:/fish:/release:/3/CentOS-9_Stream/

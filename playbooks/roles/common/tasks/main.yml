@@ -7,24 +7,61 @@
       - python3-pip
       - tmux
       - chrony
-      - dnf-automatic
     state: present
 
-- name: Appy dnf automatic configuration
+# The EL9 build also installs on Amazon Linux 2023, which doesn't ship fish
+- name: Fish shell
   become: true
-  ansible.builtin.template:
-    src: dnf-automatic.conf.j2
-    dest: /etc/dnf/automatic.conf
-    owner: root
-    group: root
-    mode: "0644"
+  when:
+    - ansible_os_family == "RedHat"
+  tags:
+    - fish
+  block:
+    - name: Add fish shell repository
+      ansible.builtin.yum_repository:
+        name: shells_fish_release_3
+        description: Fish shell - 3.x release series
+        file: fish
+        baseurl: "{{ common_fish_repo_url }}"
+        gpgcheck: true
+        gpgkey: "{{ common_fish_repo_url }}repodata/repomd.xml.key"
 
-- name: Enable and start dnf-automatic
+    - name: Install fish
+      ansible.builtin.dnf:
+        name: fish
+        state: present
+
+- name: Automatic updates with dnf-automatic
   become: true
-  ansible.builtin.service:
-    name: dnf-automatic.timer
-    state: started
-    enabled: true
+  when: ansible_distribution != "Amazon"
+  block:
+    - name: Install dnf-automatic
+      ansible.builtin.dnf:
+        name: dnf-automatic
+        state: present
+
+    - name: Appy dnf automatic configuration
+      ansible.builtin.template:
+        src: dnf-automatic.conf.j2
+        dest: /etc/dnf/automatic.conf
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Enable and start dnf-automatic
+      ansible.builtin.service:
+        name: dnf-automatic.timer
+        state: started
+        enabled: true
+
+# Amazon Linux 2023 is locked to a release version, so dnf-automatic finds no updates
+# there (and its dnf-automatic lacks the reboot option). SSM patching handles it instead.
+- name: Remove dnf-automatic on Amazon Linux
+  become: true
+  ansible.builtin.dnf:
+    name: dnf-automatic
+    state: absent
+  when: ansible_distribution == "Amazon"
 
 - name: Add user
   become: true

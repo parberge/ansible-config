@@ -2,7 +2,7 @@
 
 - name: Ensure telegraf RPM is not installed
   become: true
-  ansible.builtin.yum:
+  ansible.builtin.dnf:
     name: telegraf
     state: absent
 

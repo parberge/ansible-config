@@ -1,6 +1,6 @@
 ---
 - name: Ensure old versions of Docker are not installed.
-  yum:
+  ansible.builtin.dnf:
     name:
       - docker
       - docker-common
@@ -13,6 +13,7 @@
     key: https://download.docker.com/linux/centos/gpg
     state: present
 
+# force replaces a local copy that differs, e.g. one disabled during an OS upgrade
 - name: Add Docker repository.
   become: yes
   get_url:
@@ -21,3 +22,12 @@
     owner: root
     group: root
     mode: 0644
+    force: true
+
+- name: Disable firewalld
+  ansible.builtin.service:
+    name: firewalld
+    state: stopped
+    enabled: false
+  tags:
+    - temp

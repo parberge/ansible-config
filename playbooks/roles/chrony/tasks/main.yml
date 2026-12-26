@@ -6,6 +6,7 @@
     state: present
 
 - name: start and enable chronyd
+  become: true
   service:
     name: chronyd
     state: started

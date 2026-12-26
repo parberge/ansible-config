@@ -6,23 +6,6 @@
     - ansible_os_family == "RedHat"
     - ansible_distribution != "Amazon"
 
-# Centos 8 stuff
-- name: CentOS 8 specific setup
-  when: ansible_distribution_major_version | int == 8
-  become: true
-  block:
-    - name: Install containerd separately (CentOS 8).
-      ansible.builtin.package:
-        name: https://download.docker.com/linux/centos/7/x86_64/stable/Packages/containerd.io-1.2.6-3.3.el7.x86_64.rpm
-        state: present
-    - name: Disable firewalld
-      ansible.builtin.service:
-        name: firewalld
-        state: stopped
-        enabled: false
-      tags:
-        - temp
-
 - name: Install Docker.
   become: true
   ansible.builtin.dnf:
@@ -47,21 +30,13 @@
     state: started
     enabled: true
 
-- name: Ensure docker python module is present if on CentOS/AlmaLinux.
-  become: true
-  ansible.builtin.pip:
-    name: docker
-    state: present
-  when:
-    - ansible_os_family == "RedHat"
-    - ansible_distribution != "Amazon"
-
-- name: Ensure docker python module is present if on amazon linux 2.
+# community.docker 3.x talks to the Docker API itself and only needs requests
+- name: Ensure python requests module is present if on a RedHat-family distro.
   become: true
   ansible.builtin.dnf:
-    name: python3-docker
+    name: python3-requests
     state: present
-  when: ansible_distribution == "Amazon"
+  when: ansible_os_family == "RedHat"
 
 - name: Import maintenance tasks
   ansible.builtin.import_tasks: maintenance.yml
