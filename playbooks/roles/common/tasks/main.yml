@@ -86,6 +86,25 @@
   tags:
     - ssh
 
+- name: SELinux
+  when:
+    - common_selinux_state is defined
+  tags:
+    - selinux
+  block:
+    - name: Set SELinux state
+      become: true
+      ansible.posix.selinux:
+        policy: targeted
+        state: "{{ common_selinux_state }}"
+      register: common_selinux_result
+
+    # Only switching to or from disabled needs a reboot
+    - name: Warn if a reboot is needed for the SELinux change
+      ansible.builtin.debug:
+        msg: "Reboot {{ inventory_hostname }} to finish changing SELinux to {{ common_selinux_state }}"
+      when: common_selinux_result.reboot_required
+
 - name: Import extra_disk tasks
   ansible.builtin.import_tasks: extra_disk.yml
   when:
